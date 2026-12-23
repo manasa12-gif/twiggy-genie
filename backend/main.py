@@ -2,6 +2,7 @@ import uuid
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -84,7 +85,9 @@ def user_out(u: models.User) -> dict:
         "allergens": u.allergens,
         "budget": u.budget,
     }
-
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse("/docs")
 
 @app.get("/health")
 def health():
