@@ -2,7 +2,7 @@
 
 Food ordering through any MCP-capable AI assistant, built for India AI Open Round 2.
 
-Live API: https://twiggy-genie-api-gbql.onrender.com (docs at /docs)
+Live API docs: https://twiggy-genie-api-gbql.onrender.com/docs (docs at /docs)
 
 Status: work in progress.
 
