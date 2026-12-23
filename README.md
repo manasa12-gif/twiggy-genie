@@ -1,1 +1,11 @@
-# twiggy-genie
+# Twiggy Genie
+
+Food ordering through any MCP-capable AI assistant, built for India AI Open Round 2.
+
+Live API: https://twiggy-genie-api-gbql.onrender.com (docs at /docs)
+
+Status: work in progress.
+
+## AI usage log
+- 22 Dec: used Claude for planning and code guidance (database setup, models, seed script). I ran and checked each step myself.
+- 23 Dec: used Claude for auth (JWT, bcrypt), signup/login/profile endpoints, the eval token endpoint and the first deployment (Neon + Render). I ran and tested each endpoint myself.
