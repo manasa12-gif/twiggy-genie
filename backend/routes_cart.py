@@ -72,15 +72,15 @@ def build_cart(db: Session, user: models.User) -> dict:
     }
 
 
-@router.get("/restaurants/{restaurant_id}/menu")
-def get_menu(
-    restaurant_id: str,
-    veg: Optional[bool] = None,
-    max_price: Optional[int] = None,
-    max_spice: Optional[int] = None,
-    user: models.User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
+#@router.get("/restaurants/{restaurant_id}/menu")
+#def get_menu(
+    #restaurant_id: str,
+    #veg: Optional[bool] = None,
+    #max_price: Optional[int] = None,
+    #max_spice: Optional[int] = None,
+    #user: models.User = Depends(get_current_user),
+    #db: Session = Depends(get_db),
+#):
     restaurant = db.get(models.Restaurant, restaurant_id)
     if restaurant is None:
         raise HTTPException(status_code=404, detail="Restaurant not found")
@@ -187,4 +187,4 @@ def remove_item(dish_id: str, user: models.User = Depends(get_current_user), db:
 def clear_cart(user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
     db.query(models.CartItem).filter(models.CartItem.user_id == user.id).delete()
     db.commit()
-    return build_cart(db, user)Select-String -Path routes_cart.py -Pattern "guardrails|safe_for_you|sanitize_text"
+    return build_cart(db, user)

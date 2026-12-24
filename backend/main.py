@@ -12,12 +12,14 @@ from auth import create_token, get_current_user, get_db, hash_password, verify_p
 from database import Base, engine
 from routes_search import router as search_router
 from routes_cart import router as cart_router
+from routes_orders import router as orders_router
 
 Base.metadata.create_all(engine)
 
 app = FastAPI(title="Twiggy Commerce API")
 app.include_router(search_router)
 app.include_router(cart_router)
+app.include_router(orders_router)
 
 VALID_DIETS = {"veg", "jain", "eggetarian", "nonveg"}
 

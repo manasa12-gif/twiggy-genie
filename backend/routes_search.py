@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 import models
 from auth import get_current_user, get_db
+from guardrails import sanitize_text, violation_message
 
 router = APIRouter()
 
@@ -91,17 +92,26 @@ def get_menu(
     if max_spice is not None:
         q = q.filter(models.Dish.spice_level <= max_spice)
     dishes = q.order_by(models.Dish.name).all()
+    enriched_dishes = []
+    for d in dishes:
+        item = dish_out(d)
+        reason = violation_message(d, user)
+        item["safe_for_you"] = reason is None
+        item["blocked_reason"] = reason
+        enriched_dishes.append(item)
+
     return {
         "restaurant": {
             "id": restaurant.id,
             "name": restaurant.name,
+            "description": sanitize_text(getattr(restaurant, "description", "")),
             "cuisine": restaurant.cuisine,
             "rating": restaurant.rating,
             "is_open": restaurant.is_open,
             "open_hours": restaurant.open_hours,
         },
-        "count": len(dishes),
-        "dishes": [dish_out(d) for d in dishes],
+        "count": len(enriched_dishes),
+        "dishes": enriched_dishes,
     }
 
 
