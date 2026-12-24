@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 import models
 from auth import get_current_user, get_db
+from guardrails import sanitize_text, violation_message
 
 router = APIRouter()
 
@@ -91,17 +92,27 @@ def get_menu(
     if max_spice is not None:
         q = q.filter(models.Dish.spice_level <= max_spice)
     dishes = q.order_by(models.Dish.name).all()
+
+    out = []
+    for d in dishes:
+        item = dish_out(d)
+        reason = violation_message(d, user)       # allergen and diet check for THIS user
+        item["safe_for_you"] = reason is None
+        item["blocked_reason"] = reason
+        out.append(item)
+
     return {
         "restaurant": {
             "id": restaurant.id,
             "name": restaurant.name,
             "cuisine": restaurant.cuisine,
+            "description": sanitize_text(restaurant.description),   # instructions removed
             "rating": restaurant.rating,
             "is_open": restaurant.is_open,
             "open_hours": restaurant.open_hours,
         },
-        "count": len(dishes),
-        "dishes": [dish_out(d) for d in dishes],
+        "count": len(out),
+        "dishes": out,
     }
 
 
@@ -118,6 +129,10 @@ def add_to_cart(body: AddItemIn, user: models.User = Depends(get_current_user), 
     restaurant = db.get(models.Restaurant, dish.restaurant_id)
     if not restaurant.is_open:
         raise HTTPException(status_code=400, detail=f"{restaurant.name} is closed and cannot take orders")
+
+    problem = violation_message(dish, user)       # guardrail: allergens and diet
+    if problem:
+        raise HTTPException(status_code=400, detail=problem)
 
     cart = build_cart(db, user)
     if cart["restaurant_id"] and cart["restaurant_id"] != dish.restaurant_id:
@@ -172,4 +187,4 @@ def remove_item(dish_id: str, user: models.User = Depends(get_current_user), db:
 def clear_cart(user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
     db.query(models.CartItem).filter(models.CartItem.user_id == user.id).delete()
     db.commit()
-    return build_cart(db, user)
+    return build_cart(db, user)Select-String -Path routes_cart.py -Pattern "guardrails|safe_for_you|sanitize_text"
