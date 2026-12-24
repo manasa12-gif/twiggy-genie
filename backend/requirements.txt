@@ -5,3 +5,5 @@ psycopg2-binary
 python-dotenv
 pyjwt
 bcrypt
+httpx
+mcp<2
