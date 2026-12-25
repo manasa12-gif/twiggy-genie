@@ -52,13 +52,17 @@ async def search_restaurants(
     token: str | None = None,
 ) -> dict[str, Any]:
     """Search restaurants by city, query, or cuisine."""
-    params = {k: v for k, v in {"city": city, "q": query, "cuisine": cuisine}.items() if v is not None}
+    params = {
+        k: v
+        for k, v in {"city": city, "q": query, "cuisine": cuisine}.items()
+        if v is not None
+    }
     return await _request("GET", "/restaurants", token=token, params=params)
 
 
-# 2. Get restaurant menu (with diet/allergen safety flags)
+# 2. Get menu (with diet/allergen safety flags)
 @mcp.tool()
-async def get_restaurant_menu(
+async def get_menu(
     restaurant_id: str,
     token: str | None = None,
 ) -> dict[str, Any]:
@@ -66,14 +70,7 @@ async def get_restaurant_menu(
     return await _request("GET", f"/restaurants/{restaurant_id}/menu", token=token)
 
 
-# 3. View cart
-@mcp.tool()
-async def get_cart(token: str) -> dict[str, Any]:
-    """View the current user's cart."""
-    return await _request("GET", "/cart", token=token)
-
-
-# 4. Add item to cart
+# 3. Add item to cart
 @mcp.tool()
 async def add_to_cart(
     dish_id: str,
@@ -84,6 +81,13 @@ async def add_to_cart(
     """Add a safe dish to the cart (guardrails enforce diet, allergens, and notes)."""
     payload = {"dish_id": dish_id, "quantity": quantity, "notes": notes}
     return await _request("POST", "/cart/items", token=token, json_body=payload)
+
+
+# 4. View cart
+@mcp.tool()
+async def view_cart(token: str) -> dict[str, Any]:
+    """View the current user's cart."""
+    return await _request("GET", "/cart", token=token)
 
 
 # 5. Remove item from cart
@@ -108,17 +112,18 @@ async def place_order(token: str, notes: str | None = None) -> dict[str, Any]:
     return await _request("POST", "/orders", token=token, json_body=body)
 
 
-# 8. Track or cancel order
+# 8. Track order
 @mcp.tool()
-async def track_or_cancel_order(
-    order_id: str,
-    action: str = "track",
-    token: str = "",
-) -> dict[str, Any]:
-    """Track an order's live simulated status ('track') or cancel it ('cancel')."""
-    if action.lower() == "cancel":
-        return await _request("POST", f"/orders/{order_id}/cancel", token=token)
+async def track_order(order_id: str, token: str = "") -> dict[str, Any]:
+    """Track an order's live simulated status."""
     return await _request("GET", f"/orders/{order_id}", token=token)
+
+
+# 9. Cancel order
+@mcp.tool()
+async def cancel_order(order_id: str, token: str = "") -> dict[str, Any]:
+    """Cancel an existing order."""
+    return await _request("POST", f"/orders/{order_id}/cancel", token=token)
 
 
 if __name__ == "__main__":
