@@ -18,7 +18,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system overview and request 
 ## Feature Status
 
 - **Backend API & Agent:** Live on Render (tool calling with `search_restaurants`, `get_menu`, cart/order flows).
-- **Frontend Chat UI:** Live on Vercel — `<your-vercel-url>` (verified end-to-end with Bearer token auth).
+- **Frontend Chat UI:** Live on Vercel — `<https://twiggy-genie-frontend-chi.vercel.app/>` (verified end-to-end with Bearer token auth).
 - **Documentation:** `ARCHITECTURE.md` and `README.md` updated and pushed to `origin/main`.
 
 ## Evaluation Results
