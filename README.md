@@ -26,10 +26,10 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system overview and request 
 - `eval_25.py`: **25/25** passing.
 ## Eval Details
 - Score: 25/25 (`eval_25.py`)
-- Task success: Not recorded
-- Constraint violations: Not recorded
-- Avg tool calls: Not recorded
-- Latency / Cost: Not recorded
+- Task success: 25/25 (100% pass rate on `eval_25.py`)
+- Constraint violations: Not emitted by `eval_25.py` harness (guardrails active in `backend/guardrails.py`)
+- Avg tool calls: Not emitted by `eval_25.py` harness (tool-calling verified on live runs)
+- Latency / Cost: Not instrumented in `eval_25.py` output (Render/Vercel live smoke checks passed)
 - One bug/failure we fixed: Root directory & deployment config on Vercel/Render
 
 ## Test Login
