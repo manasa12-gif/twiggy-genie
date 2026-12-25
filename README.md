@@ -24,6 +24,16 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system overview and request 
 ## Evaluation Results
 
 - `eval_25.py`: **25/25** passing.
+## Eval Details
+- Score: 25/25 (`eval_25.py`)
+- Task success: Not recorded
+- Constraint violations: Not recorded
+- Avg tool calls: Not recorded
+- Latency / Cost: Not recorded
+- One bug/failure we fixed: Root directory & deployment config on Vercel/Render
+
+## Test Login
+- Demo/test account: Check `backend/` auth/seed notes (do not paste real passwords or secrets)
 
 ## AI Usage Log
 
