@@ -7,3 +7,4 @@ pyjwt
 bcrypt
 httpx
 mcp<2
+google-genai
