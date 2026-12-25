@@ -175,3 +175,34 @@ def eval_token(body: EvalProfileIn, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
     return {"token": create_token(user.id)}
+@app.get("/restaurants")
+def list_restaurants(
+    city: Optional[str] = None,
+    q: Optional[str] = None,
+    cuisine: Optional[str] = None,
+    db: Session = Depends(get_db),
+):
+    query = db.query(models.Restaurant)
+    if city:
+        query = query.filter(func.lower(models.Restaurant.city).contains(city.strip().lower()))
+    if cuisine:
+        query = query.filter(func.lower(models.Restaurant.cuisine).contains(cuisine.strip().lower()))
+    if q:
+        term = f"%{q.strip().lower()}%"
+        query = query.filter(
+            func.lower(models.Restaurant.name).like(term)
+            | func.lower(models.Restaurant.cuisine).like(term)
+        )
+    rows = query.order_by(models.Restaurant.name).all()
+    return [
+        {
+            "id": r.id,
+            "name": r.name,
+            "city": getattr(r, "city", ""),
+            "cuisine": r.cuisine,
+            "rating": r.rating,
+            "is_open": r.is_open,
+            "open_hours": r.open_hours,
+        }
+        for r in rows
+    ]
