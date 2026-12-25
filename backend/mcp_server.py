@@ -50,14 +50,17 @@ async def search_restaurants(
     query: str | None = None,
     cuisine: str | None = None,
     token: str | None = None,
-) -> list[dict[str, Any]] | dict[str, Any]:
+) -> dict[str, Any]:
     """Search restaurants by city, query, or cuisine."""
     params = {
         k: v
         for k, v in {"city": city, "q": query, "cuisine": cuisine}.items()
         if v is not None
     }
-    return await _request("GET", "/restaurants", token=token, params=params)
+    data = await _request("GET", "/restaurants", token=token, params=params)
+    if isinstance(data, list):
+        return {"restaurants": data, "count": len(data)}
+    return data
 
 
 # 2. Get menu (with diet/allergen safety flags)
