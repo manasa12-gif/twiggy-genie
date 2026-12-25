@@ -14,6 +14,7 @@ from routes_search import router as search_router
 from routes_cart import router as cart_router
 from routes_orders import router as orders_router
 from agent import run_genie_turn
+from fastapi.middleware.cors import CORSMiddleware
 
 Base.metadata.create_all(engine)
 app = FastAPI(title="Twiggy Commerce API")
