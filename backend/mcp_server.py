@@ -50,7 +50,7 @@ async def search_restaurants(
     query: str | None = None,
     cuisine: str | None = None,
     token: str | None = None,
-) -> dict[str, Any]:
+) -> list[dict[str, Any]] | dict[str, Any]:
     """Search restaurants by city, query, or cuisine."""
     params = {
         k: v
