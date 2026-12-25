@@ -16,11 +16,18 @@ from routes_orders import router as orders_router
 from agent import run_genie_turn
 
 Base.metadata.create_all(engine)
-
 app = FastAPI(title="Twiggy Commerce API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(search_router)
 app.include_router(cart_router)
-app.include_router(orders_router)
 
 VALID_DIETS = {"veg", "jain", "eggetarian", "nonveg"}
 
