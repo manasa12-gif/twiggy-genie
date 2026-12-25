@@ -1,12 +1,30 @@
 # Twiggy Genie
 
-Food ordering through any MCP-capable AI assistant, built for India AI Open Round 2.
+Food-ordering assistant for **Twiggy Genie**, backed by a FastAPI service on Render, PostgreSQL (Neon), and a static chat UI hosted on Vercel.
 
-Live API docs: https://twiggy-genie-api-gbql.onrender.com/docs
-Status: complete (25/25 intent eval passing)
+## Architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system overview and request flow.
+
+- `backend/` — FastAPI app, tool-calling agent (Gemini), auth, and `eval_25.py` test suite.
+- `backend/frontend/` — Static chat UI (`index.html`) deployed to Vercel with Root Directory set to `frontend`.
 
 ## Setup
-1. Clone the repo and move into it:
-   ```bash
-   git clone <your-repo-url>
-   cd twiggy-genie
+
+1. Copy `backend/.env.example` to `backend/.env` and fill in `DATABASE_URL`, `GEMINI_API_KEY`, and `JWT_SECRET` (never commit `.env`).
+2. Install backend dependencies and run the API locally.
+3. Serve `backend/frontend/index.html` on `http://localhost:5500` (or open the live Vercel URL) and paste a Bearer token (without `Bearer `).
+
+## Feature Status
+
+- **Backend API & Agent:** Live on Render (tool calling with `search_restaurants`, `get_menu`, cart/order flows).
+- **Frontend Chat UI:** Live on Vercel — `<your-vercel-url>` (verified end-to-end with Bearer token auth).
+- **Documentation:** `ARCHITECTURE.md` and `README.md` updated and pushed to `origin/main`.
+
+## Evaluation Results
+
+- `eval_25.py`: **25/25** passing.
+
+## AI Usage Log
+
+- Used AI assistance during development, debugging, deployment setup (Render/Vercel root directory and static preset), and documentation drafting.
