@@ -1,3 +1,4 @@
+import time
 import os
 from typing import Any, Dict, List, Optional
 
@@ -108,18 +109,33 @@ def run_genie_turn(
         contents.append(types.Content(role=role, parts=[types.Part.from_text(text=turn.get("content", ""))]))
     contents.append(types.Content(role="user", parts=[types.Part.from_text(text=message)]))
 
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=contents,
-        config=types.GenerateContentConfig(
-            system_instruction=(
-                "You are Genie, a food ordering assistant. Always use tools for restaurant search, "
-                "menus, cart actions, and orders. Respect diet and allergen guardrails and never "
-                "recommend dishes marked safe_for_you=false."
-            ),
-            tools=tools,
-            temperature=0.2,
-        ),
-    )
+    response = None
+    for attempt in range(3):
+        try:
+            response = client.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=(
+                        "You are Genie, a food ordering assistant. Always use tools for restaurant search, "
+                        "menus, cart actions, and orders. Respect diet and allergen guardrails and never "
+                        "recommend dishes marked safe_for_you=false."
+                    ),
+                    tools=tools,
+                    temperature=0.2,
+                ),
+            )
+            break
+        except Exception as exc:
+            msg = str(exc)
+            if ("429" in msg or "RESOURCE_EXHAUSTED" in msg) and attempt < 2:
+                time.sleep(5 * (attempt + 1))
+                continue
+            if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                return {
+                    "reply": "Genie is busy right now due to rate limits. Please wait a few seconds and try again.",
+                    "tool_calls": used_tools,
+                }
+            raise
 
     return {"reply": response.text or "", "tool_calls": used_tools}
