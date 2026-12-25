@@ -13,6 +13,7 @@ from database import Base, engine
 from routes_search import router as search_router
 from routes_cart import router as cart_router
 from routes_orders import router as orders_router
+from agent import run_genie_turn
 
 Base.metadata.create_all(engine)
 
@@ -206,3 +207,12 @@ def list_restaurants(
         }
         for r in rows
     ]
+class ChatIn(BaseModel):
+    message: str
+    history: List[dict] = []
+
+
+@app.post("/chat")
+def chat_with_genie(body: ChatIn, user: models.User = Depends(get_current_user)):
+    token = create_token(user.id)
+    return run_genie_turn(message=body.message, token=token, history=body.history)
