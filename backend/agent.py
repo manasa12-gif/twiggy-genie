@@ -6,7 +6,7 @@ from google import genai
 from google.genai import types
 
 API_BASE = os.getenv("BACKEND_URL", "https://twiggy-genie-api-gbql.onrender.com").rstrip("/")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 
 def _headers(token: Optional[str]) -> Dict[str, str]:
