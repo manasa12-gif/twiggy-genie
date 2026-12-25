@@ -16,9 +16,21 @@ def _headers(token: Optional[str]) -> Dict[str, str]:
     return headers
 
 
-def _call_backend(method: str, path: str, token: Optional[str], params: dict | None = None, body: dict | None = None) -> Any:
+def _call_backend(
+    method: str,
+    path: str,
+    token: Optional[str],
+    params: dict | None = None,
+    body: dict | None = None,
+) -> Any:
     with httpx.Client(timeout=30.0) as client:
-        resp = client.request(method, f"{API_BASE}{path}", headers=_headers(token), params=params, json=body)
+        resp = client.request(
+            method,
+            f"{API_BASE}{path}",
+            headers=_headers(token),
+            params=params,
+            json=body,
+        )
         try:
             data = resp.json()
         except Exception:
@@ -28,40 +40,54 @@ def _call_backend(method: str, path: str, token: Optional[str], params: dict | N
         return data
 
 
-def run_genie_turn(message: str, token: str, history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
+def run_genie_turn(
+    message: str,
+    token: str,
+    history: Optional[List[Dict[str, str]]] = None,
+) -> Dict[str, Any]:
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         return {"reply": "GEMINI_API_KEY is missing.", "tool_calls": []}
 
     client = genai.Client(api_key=api_key)
+    used_tools: List[str] = []
 
     def search_restaurants(city: Optional[str] = None, query: Optional[str] = None, cuisine: Optional[str] = None) -> Any:
+        used_tools.append("search_restaurants")
         params = {k: v for k, v in {"city": city, "q": query, "cuisine": cuisine}.items() if v is not None}
         return _call_backend("GET", "/restaurants", token, params=params)
 
     def get_menu(restaurant_id: str, veg: Optional[bool] = None, max_price: Optional[int] = None, max_spice: Optional[int] = None) -> Any:
+        used_tools.append("get_menu")
         params = {k: v for k, v in {"veg": veg, "max_price": max_price, "max_spice": max_spice}.items() if v is not None}
         return _call_backend("GET", f"/restaurants/{restaurant_id}/menu", token, params=params)
 
     def add_to_cart(dish_id: str, quantity: int = 1) -> Any:
+        used_tools.append("add_to_cart")
         return _call_backend("POST", "/cart/items", token, body={"dish_id": dish_id, "quantity": quantity})
 
     def view_cart() -> Any:
+        used_tools.append("view_cart")
         return _call_backend("GET", "/cart", token)
 
     def remove_from_cart(dish_id: str) -> Any:
+        used_tools.append("remove_from_cart")
         return _call_backend("DELETE", f"/cart/items/{dish_id}", token)
 
     def preview_order() -> Any:
+        used_tools.append("preview_order")
         return _call_backend("POST", "/orders/preview", token)
 
     def place_order() -> Any:
+        used_tools.append("place_order")
         return _call_backend("POST", "/orders", token)
 
     def track_order(order_id: str) -> Any:
+        used_tools.append("track_order")
         return _call_backend("GET", f"/orders/{order_id}", token)
 
     def cancel_order(order_id: str) -> Any:
+        used_tools.append("cancel_order")
         return _call_backend("POST", f"/orders/{order_id}/cancel", token)
 
     tools = [
@@ -95,9 +121,5 @@ def run_genie_turn(message: str, token: str, history: Optional[List[Dict[str, st
             temperature=0.2,
         ),
     )
-
-    used_tools = []
-    for fn_call in getattr(response, "function_calls", []) or []:
-        used_tools.append(fn_call.name)
 
     return {"reply": response.text or "", "tool_calls": used_tools}
