@@ -226,3 +226,5 @@ def chat_with_genie(body: ChatIn, user: models.User = Depends(get_current_user))
     return run_genie_turn(message=body.message, token=token, history=body.history)
 from mcp_server import mcp
 app.mount("/mcp", mcp.streamable_http_app())
+from mcp_server import mcp
+app.mount("/mcp", mcp.streamable_http_app())
