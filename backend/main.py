@@ -21,6 +21,12 @@ from routes_search import router as search_router
 Base.metadata.create_all(engine)
 
 mcp.settings.streamable_http_path = "/"
+if hasattr(mcp.settings, "transport_security") and mcp.settings.transport_security is not None:
+    mcp.settings.transport_security.enable_dns_rebinding_protection = False
+    # Or, to keep protection enabled, add your Render host:
+    # mcp.settings.transport_security.allowed_hosts.append("twiggy-genie-api-gbql.onrender.com")
+    # mcp.settings.transport_security.allowed_hosts.append("twiggy-genie-api-gbql.onrender.com:*")
+
 mcp_app = mcp.streamable_http_app()
 
 
