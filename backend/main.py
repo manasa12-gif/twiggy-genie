@@ -20,6 +20,7 @@ from routes_search import router as search_router
 
 Base.metadata.create_all(engine)
 
+mcp.settings.streamable_http_path = "/"
 mcp_app = mcp.streamable_http_app()
 
 
