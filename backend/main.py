@@ -1,23 +1,39 @@
 import uuid
+from contextlib import asynccontextmanager
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 import models
+from agent import run_genie_turn
 from auth import create_token, get_current_user, get_db, hash_password, verify_password
 from database import Base, engine
-from routes_search import router as search_router
+from mcp_server import mcp
 from routes_cart import router as cart_router
 from routes_orders import router as orders_router
-from agent import run_genie_turn
-from fastapi.middleware.cors import CORSMiddleware
+from routes_search import router as search_router
 
 Base.metadata.create_all(engine)
-app = FastAPI(title="Twiggy Commerce API")
+
+mcp_app = mcp.streamable_http_app()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if hasattr(mcp, "session_manager") and mcp.session_manager is not None:
+        async with mcp.session_manager.run():
+            yield
+    else:
+        async with mcp_app.router.lifespan_context(mcp_app):
+            yield
+
+
+app = FastAPI(title="Twiggy Commerce API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -29,6 +45,7 @@ app.add_middleware(
 
 app.include_router(search_router)
 app.include_router(cart_router)
+app.include_router(orders_router)
 
 VALID_DIETS = {"veg", "jain", "eggetarian", "nonveg"}
 
@@ -100,9 +117,12 @@ def user_out(u: models.User) -> dict:
         "allergens": u.allergens,
         "budget": u.budget,
     }
+
+
 @app.get("/", include_in_schema=False)
 def root():
     return RedirectResponse("/docs")
+
 
 @app.get("/health")
 def health():
@@ -184,6 +204,8 @@ def eval_token(body: EvalProfileIn, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
     return {"token": create_token(user.id)}
+
+
 @app.get("/restaurants")
 def list_restaurants(
     city: Optional[str] = None,
@@ -215,6 +237,8 @@ def list_restaurants(
         }
         for r in rows
     ]
+
+
 class ChatIn(BaseModel):
     message: str
     history: List[dict] = []
@@ -224,7 +248,6 @@ class ChatIn(BaseModel):
 def chat_with_genie(body: ChatIn, user: models.User = Depends(get_current_user)):
     token = create_token(user.id)
     return run_genie_turn(message=body.message, token=token, history=body.history)
-from mcp_server import mcp
-app.mount("/mcp", mcp.streamable_http_app())
-from mcp_server import mcp
-app.mount("/mcp", mcp.streamable_http_app())
+
+
+app.mount("/mcp", mcp_app)
